@@ -1,7 +1,7 @@
 # webserv
 
 An HTTP server written in C++98 with an Nginx-style configuration file, built on a single `epoll` event loop.
-42 Common Core team project with [pzinurov](https://github.com/pzinurov).
+42 Common Core team project with pzinurov.
 
 ## Overview
 
