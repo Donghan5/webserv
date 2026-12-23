@@ -47,12 +47,8 @@ make
 
 Run it from the repository root: the sample configurations use relative paths.
 
-**Compiler note:** the build uses `-Werror`, and GCC 15 and recent Clang reject unused variables in
-`srcs/AConfigBase.cpp`. On those compilers, build with:
-
-```bash
-make CFLAGS="-std=c++98 -Iincludes"
-```
+The build targets the 42 school toolchain (`c++` with `-Wall -Wextra -Werror -std=c++98`). Newer compilers such as
+GCC 15 are not supported.
 
 CGI interpreters are expected at `/usr/bin/python3`, `/usr/bin/php`, `/usr/bin/perl` and `/bin/bash`.
 
@@ -88,7 +84,7 @@ python3 webserv_test/tests/stress_test.py --url http://localhost:8080
 
 ## Limitations
 
-- Chunked request bodies are not reliably supported: chunked uploads against `config/basic.conf` return `400`.
+- Chunked request bodies are not reliably supported: in a GCC 15 build, chunked uploads against `config/basic.conf` returned `400` (not re-tested on the school toolchain).
 - `multipart/form-data` is not parsed; a multipart upload is stored with its envelope.
 - No keep-alive and no idle-client timeout. `keepalive_timeout` and `proxy_pass` are parsed but have no effect.
 - CGI output is forwarded as produced; the server does not add a missing status line or headers.
