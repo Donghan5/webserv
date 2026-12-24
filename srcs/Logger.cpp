@@ -1,37 +1,18 @@
-#include "../includes/Logger.hpp"
-#include "../includes/AConfigBase.hpp"
+#include "Logger.hpp"
+#include <ctime>
+#include <iostream>
 
-// get current time
-STR Logger::getCurrentTime() {
-	time_t now = time(0);
-	struct tm tstruct;
-	char buf[80];
+/*
+	Errors go to the standard error output, everything else to the standard output.
+*/
+void	Logger::log(Level level, const std::string &message) {
+	const char		*names[] = {
+		"\033[34mINFO\033[0m", "\033[33mWARNING\033[0m", "\033[31mERROR\033[0m"
+	};
+	std::ostream	&out = level == ERROR ? std::cerr : std::cout;
+	const time_t	now = std::time(NULL);
+	char			date[32];
 
-	tstruct = *localtime(&now);
-	strftime(buf, sizeof(buf), "%Y-%m-%d %X", &tstruct);
-
-	return STR(buf);
-}
-
-// convert log level to string
-STR Logger::logLevelToString(LogLevel level) {
-	switch(level) {
-		case INFO: return STR(BLUE) + "INFO" + STR(END);
-		case WARNING: return STR(YELLOW) + "WARNING" + STR(END);
-		case ERROR: return STR(RED) + "ERROR" + STR(END);
-		case DEBUG: return STR(GREEN) + "DEBUG" + STR(END);
-		default: return "UNKNOWN";
-	}
-}
-
-void Logger::log(LogLevel level, const STR &message) {
-	if (level == DEBUG) {
-		return ;
-	}
-	STR logEntry = "[" + Logger::getCurrentTime() + "] " + "[" + Logger::logLevelToString(level) + "] " + ": " + message;
-
-	if (level == ERROR)
-		std::cerr << logEntry << std::endl;
-	else
-		std::cout << logEntry << std::endl;
+	std::strftime(date, sizeof(date), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
+	out << "[" << date << "] [" << names[level] << "] " << message << std::endl;
 }

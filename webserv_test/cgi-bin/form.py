@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-import cgi
 import html
 import os
 import sys
+from urllib.parse import parse_qs
 
 # Add the project directories to the path if needed
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -12,10 +12,13 @@ print("Content-Type: text/html\r\n\r\n")
 # Get the request method
 request_method = os.environ.get("REQUEST_METHOD", "GET")
 
-form = cgi.FieldStorage()
-name = html.escape(form.getvalue("name", ""))
-email = html.escape(form.getvalue("email", ""))
-message = html.escape(form.getvalue("message", ""))
+if request_method == "POST":
+    form = parse_qs(sys.stdin.read())
+else:
+    form = parse_qs(os.environ.get("QUERY_STRING", ""))
+name = html.escape(form.get("name", [""])[0])
+email = html.escape(form.get("email", [""])[0])
+message = html.escape(form.get("message", [""])[0])
 
 print("""<!DOCTYPE html>
 <html>

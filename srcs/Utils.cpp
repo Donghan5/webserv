@@ -1,45 +1,61 @@
 #include "Utils.hpp"
-#include "AConfigBase.hpp"
+#include <cerrno>
+#include <climits>
+#include <cstdlib>
+#include <fcntl.h>
+#include <stdexcept>
 
-STR  Utils::intToString(int num) {
-	std::ostringstream oss;
-	oss << num;
-
-	return oss.str();
+std::string	Utils::toLower(std::string text) {
+	for (size_t i = 0; i < text.length(); i++) {
+		if (text[i] >= 'A' && text[i] <= 'Z')
+			text[i] += 'a' - 'A';
+	}
+	return text;
 }
 
-STR  Utils::floatToString(float num) {
-	std::ostringstream oss;
-	oss << num;
+std::string	Utils::trim(const std::string &text) {
+	const char		*spaces = " \t\r\n";
+	const size_t	first = text.find_first_not_of(spaces);
 
-	return oss.str();
+	if (first == std::string::npos)
+		return "";
+	return text.substr(first, text.find_last_not_of(spaces) - first + 1);
 }
 
-void Utils::cleanUpDoublePointer(char **dptr) {
-	for (size_t i = 0; dptr[i] != NULL; i++) {
-		free(dptr[i]);
-	}
-	delete[] dptr;
+bool	Utils::endsWith(const std::string &text, const std::string &ending) {
+	return text.length() >= ending.length()
+		&& text.compare(text.length() - ending.length(), ending.length(), ending) == 0;
 }
 
-std::vector<std::string>	Utils::split(STR string, char delim, bool use_whitespaces_delim) {
-	std::vector<std::string>	result;
-	std::string					temp_line;
-	std::istringstream	string_stream (string);
+long	Utils::parseUnsigned(const std::string &text, int base) {
+	const std::string	digits = base == 16 ? "0123456789abcdefABCDEF" : "0123456789";
 
-	// Split by any whitespace (>> skips at the beginning and then stops at any whitespace by default)
-	if (use_whitespaces_delim) {
-        std::string token;
+	if (text.empty() || text.find_first_not_of(digits) != std::string::npos)
+		return -1;
+	errno = 0;
+	const unsigned long	number = std::strtoul(text.c_str(), NULL, base);
+	if (errno == ERANGE || number > LONG_MAX)
+		return -1;
+	return number;
+}
 
-        while (string_stream >> token) {
-            result.push_back(token);
-        }
-		return result;
-	}
+std::string	Utils::joinPath(const std::string &left, const std::string &right) {
+	if (left.empty() || right.empty())
+		return left + right;
+	const bool	leftHasSlash = left[left.length() - 1] == '/';
+	const bool	rightHasSlash = right[0] == '/';
 
-	while (getline(string_stream >> std::ws, temp_line, delim)) {
-		result.push_back(temp_line);
-	}
+	if (leftHasSlash && rightHasSlash)
+		return left + right.substr(1);
+	if (!leftHasSlash && !rightHasSlash)
+		return left + "/" + right;
+	return left + right;
+}
 
-	return result;
+/*
+	FD_CLOEXEC keeps the sockets and pipes of the server out of the CGI scripts.
+*/
+void	Utils::setNonBlocking(int fd) {
+	if (fcntl(fd, F_SETFL, O_NONBLOCK) == -1 || fcntl(fd, F_SETFD, FD_CLOEXEC) == -1)
+		throw std::runtime_error("fcntl failed");
 }

@@ -1,2 +1,6 @@
 .vscode
-logs/webserv.log
+objs
+webserv
+!webserv/
+webserv_test/www/cgi-bin/tmp/*
+!webserv_test/www/cgi-bin/tmp/.test

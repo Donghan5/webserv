@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import os, sys
-import cgitb
 import time
 import mimetypes
 import re
@@ -14,9 +13,6 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEBUG_DIR = os.path.join(PROJECT_ROOT, 'www/cgi-bin/tmp')
 if not os.path.exists(DEBUG_DIR):
     os.makedirs(DEBUG_DIR, exist_ok=True)
-
-# Enable CGI traceback
-cgitb.enable(display=0, logdir=DEBUG_DIR)
 
 def log_progress(message, filename="upload_progress.log"):
     """Log progress information with timestamp."""
@@ -441,7 +437,7 @@ except Exception as e:
         "error_message": str(e),
         "upload_dir": upload_store if 'upload_store' in locals() else "Not defined",
         "upload_dir_exists": os.path.exists(upload_store) if 'upload_store' in locals() else "Unknown",
-        "traceback": cgitb.text(sys.exc_info())
+        "traceback": traceback.format_exc()
     }
 
     with open(os.path.join(DEBUG_DIR, 'error.log'), 'a') as f:
