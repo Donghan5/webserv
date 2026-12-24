@@ -84,7 +84,6 @@ python3 webserv_test/tests/stress_test.py --url http://localhost:8080
 
 ## Limitations
 
-- Chunked request bodies are not reliably supported: in a GCC 15 build, chunked uploads against `config/basic.conf` returned `400` (not re-tested on the school toolchain).
 - `multipart/form-data` is not parsed; a multipart upload is stored with its envelope.
 - No keep-alive and no idle-client timeout. `keepalive_timeout` and `proxy_pass` are parsed but have no effect.
 - CGI output is forwarded as produced; the server does not add a missing status line or headers.
